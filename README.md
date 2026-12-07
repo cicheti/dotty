@@ -1,15 +1,13 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo-light.svg" alt="dotty" width="240">
-  </picture>
+  <a href="https://cicheti.github.io/dotty/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+      <img src="assets/logo-light.svg" alt="dotty" width="240">
+    </picture>
+  </a>
 </p>
 
 <p align="center"><b>Everyone in their spot.</b></p>
-
-<p align="center"><a href="https://cicheti.github.io/dotty/">▶ Open dotty</a></p>
-
----
 
 dotty is a small web app for deciding **who goes where**.
 
@@ -34,7 +32,3 @@ or in the files you save.
 We built dotty with the help of an AI coding assistant
 ([Claude](https://claude.com/claude-code)). The ideas, design choices and testing are ours;
 much of the code was written by the assistant and reviewed by us.
-
----
-
-A [cicheti](https://github.com/cicheti) project.
