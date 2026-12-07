@@ -1,0 +1,151 @@
+/* shared by the landing page and the manual */
+:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --grid: #222;
+  --ink: #ececec;
+  --mut: #9a9a9a;
+  --line: #2c2c2c;
+  --stage: #1a1a1a;
+  --field: #4a4a4a;
+  --tab: #2a2a2a;
+  --pri-bg: #ececec;
+  --pri-ink: #121212;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f3ec;
+  --grid: #e4ded1;
+  --ink: #1d1c1a;
+  --mut: #6b675f;
+  --line: #ddd7ca;
+  --stage: #fbf9f4;
+  --field: #cfc7b6;
+  --tab: #ece6d9;
+  --pri-bg: #1d1c1a;
+  --pri-ink: #f6f3ec;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f6f3ec;
+    --grid: #e4ded1;
+    --ink: #1d1c1a;
+    --mut: #6b675f;
+    --line: #ddd7ca;
+    --stage: #fbf9f4;
+    --field: #cfc7b6;
+    --tab: #ece6d9;
+    --pri-bg: #1d1c1a;
+    --pri-ink: #f6f3ec;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg) radial-gradient(circle, var(--grid) 1px, transparent 1.2px) 0 0/22px 22px;
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  padding: 20px clamp(20px, 5vw, 56px);
+  font-size: 14px;
+  color: var(--mut);
+}
+nav a {
+  color: inherit;
+  text-decoration: none;
+}
+nav a:hover {
+  color: var(--ink);
+}
+#lang button {
+  font: inherit;
+  color: var(--mut);
+  background: none;
+  border: 0;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+#lang button[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.theme {
+  font: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.theme svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* wordmark: lowercase, the "o" is a dot sitting on the baseline at x-height (sized by logo.js) */
+.wm {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  margin: 0;
+  white-space: nowrap;
+  font-kerning: none;
+}
+.wm .y {
+  font-size: 0.82em;
+}
+.wm .o {
+  position: relative;
+  color: transparent;
+}
+.wm .o::after {
+  content: "";
+  position: absolute;
+  left: var(--ol, 0);
+  bottom: var(--ob, 0);
+  width: var(--od, 0.5em);
+  height: var(--od, 0.5em);
+  border-radius: 50%;
+  background: #ef9f27;
+  animation: cycle 10.4s ease-in-out infinite;
+}
+/* every 2.6s the dot hops and takes the next group colour */
+@keyframes cycle {
+  0%, 17.5%, 25% { transform: none; background: #ef9f27; }
+  20% { transform: translateY(-0.22em); }
+  21.5% { transform: scale(1.08, 0.9); }
+  42.5%, 50% { transform: none; background: #378add; }
+  45% { transform: translateY(-0.22em); }
+  46.5% { transform: scale(1.08, 0.9); }
+  67.5%, 75% { transform: none; background: #639922; }
+  70% { transform: translateY(-0.22em); }
+  71.5% { transform: scale(1.08, 0.9); }
+  92.5%, 100% { transform: none; background: #e24b4a; }
+  95% { transform: translateY(-0.22em); }
+  96.5% { transform: scale(1.08, 0.9); }
+}
+footer {
+  padding: 28px clamp(20px, 5vw, 56px);
+  text-align: center;
+  color: var(--mut);
+  font-size: 13px;
+}
+footer a {
+  color: inherit;
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manuale — dotty</title>
+    <meta name="description" content="Come usare dotty: layout, dot, gruppi, forme, frecce, palla, disegno, esportazione. Con esempi." />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        const t = localStorage.getItem("dotty-theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="manuale.css" />
+  </head>
+  <body>
+    <nav class="top">
+      <a class="home wm" href="../" aria-label="dotty: pagina iniziale" data-en-label="dotty: home page">d<span class="o">o</span><span class="t1">t</span>t<span class="y">y</span></a>
+      <input id="q" type="search" placeholder="Cerca nel manuale…" aria-label="Cerca nel manuale" data-en-label="Search the manual" />
+      <span class="right">
+        <a href="../app/" data-en="Open the app">Apri l'app</a>
+        <span id="lang" role="group" aria-label="Lingua" data-en-label="Language"><button data-l="it" aria-pressed="false">IT</button> · <button data-l="en" aria-pressed="false">EN</button></span>
+        <button class="theme" id="theme" aria-label="Tema chiaro/scuro" data-en-label="Light/dark theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" /></svg>
+        </button>
+      </span>
+    </nav>
+    <div class="doc">
+      <aside id="side" aria-label="Capitoli" data-en-label="Chapters"></aside>
+      <main id="art"></main>
+      <aside id="toc"></aside>
+    </div>
+    <footer data-en="dotty uses no cookies and collects no data.">dotty non usa cookie e non raccoglie dati.</footer>
+    <script src="../logo.js"></script>
+    <script src="icone.js"></script>
+    <script src="esempi.js"></script>
+    <script src="contenuti.js"></script>
+    <script src="../site.js"></script>
+    <script src="manuale.js"></script>
+  </body>
+</html>
