@@ -66,7 +66,7 @@ function show() {
   const hs = [...art.querySelectorAll("h2")];
   hs.forEach((h, k) => (h.id = c.id + "-" + k));
   document.getElementById("toc").innerHTML = hs.length > 1 ? `<b>${UI.onPage[L()]}</b>` + hs.map((h) => `<a href="#${h.id}" data-h>${h.textContent}</a>`).join("") : "";
-  document.title = `${c.sub ? c.sub[L()] + ": " : ""}${c.t[L()]} — dotty`;
+  document.title = `${c.sub ? c.sub[L()] + ": " : ""}${c.t[L()]} · dotty`;
   sidebar(document.getElementById("q").value);
   document.getElementById("q").placeholder = UI.search[L()];
 }

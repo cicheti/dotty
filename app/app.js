@@ -802,7 +802,7 @@ function render() {
 /* ---------- inspector ---------- */
 function secOptions(cur) {
   return (
-    (cur == null ? `<option value="" selected>${tr("— diverse —")}</option>` : "") +
+    (cur == null ? `<option value="" selected>${tr("(diverse)")}</option>` : "") +
     st.sections
       .map((s) => `<option value="${esc(s.key)}"${s.key === cur ? " selected" : ""}>${esc(trText(s.name))}</option>`)
       .join("")

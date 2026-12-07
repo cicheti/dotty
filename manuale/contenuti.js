@@ -42,8 +42,8 @@ const CHAPTERS = [
   {
     id: "app", g: "inizia", t: ["Com'è fatta l'app", "Finding your way around"],
     b: two(
-      ["<h2>In alto</h2><p>{{newBtn}} Nuovo · {{openBtn}} Apri · {{saveBtn}} Salva — poi gli elementi da aggiungere: {{addSeat}} dot, {{addLabel}} testo, {{addBox}} box, {{addArrow}} freccia, {{addImg}} immagine di sfondo, {{addBall}} palla — poi {{undo}} annulla e ripeti, {{printBtn}} esporta, {{keysBtn}} scorciatoie, {{helpLink}} questo manuale, lingua e tema.</p>",
-       "<h2>At the top</h2><p>{{newBtn}} New · {{openBtn}} Open · {{saveBtn}} Save — then the items you can add: {{addSeat}} dot, {{addLabel}} text, {{addBox}} box, {{addArrow}} arrow, {{addImg}} background image, {{addBall}} ball — then {{undo}} undo and redo, {{printBtn}} export, {{keysBtn}} shortcuts, {{helpLink}} this manual, language and theme.</p>"],
+      ["<h2>In alto</h2><p>{{newBtn}} Nuovo · {{openBtn}} Apri · {{saveBtn}} Salva, poi gli elementi da aggiungere: {{addSeat}} dot, {{addLabel}} testo, {{addBox}} box, {{addArrow}} freccia, {{addImg}} immagine di sfondo, {{addBall}} palla, e infine {{undo}} annulla e ripeti, {{printBtn}} esporta, {{keysBtn}} scorciatoie, {{helpLink}} questo manuale, lingua e tema.</p>",
+       "<h2>At the top</h2><p>{{newBtn}} New · {{openBtn}} Open · {{saveBtn}} Save, then the items you can add: {{addSeat}} dot, {{addLabel}} text, {{addBox}} box, {{addArrow}} arrow, {{addImg}} background image, {{addBall}} ball, and finally {{undo}} undo and redo, {{printBtn}} export, {{keysBtn}} shortcuts, {{helpLink}} this manual, language and theme.</p>"],
       ["<h2>Al centro</h2><p>Il layout. Trascinando sul vuoto sposti la vista; con la rotella, il pinch o due dita fai lo zoom.</p>", "<h2>In the middle</h2><p>The layout. Drag on empty space to move the view; zoom with the wheel, a pinch or two fingers.</p>"],
       ["<h2>In basso</h2><p>Zoom {{zOut}} {{zIn}}, {{zFit}} adatta alla finestra, {{multi}} selezione multipla, {{hookBtn}} aggancia la palla, {{lockBtn}} lucchetto, {{penBtn}} penna, {{wideBtn}} espandi il layout.</p>",
        "<h2>At the bottom</h2><p>Zoom {{zOut}} {{zIn}}, {{zFit}} fit to window, {{multi}} multiple selection, {{hookBtn}} hook the ball, {{lockBtn}} lock, {{penBtn}} pen, {{wideBtn}} expand the layout.</p>"],
@@ -151,8 +151,8 @@ const CHAPTERS = [
   {
     id: "esportare", g: "condividi", t: ["Esportare e stampare", "Exporting and printing"],
     b: two(
-      ["<p>{{printBtn}} <b>Esporta…</b> crea:</p><ul><li><b>PDF</b>: A4 orizzontale o verticale, A3, oppure adattato al disegno — per stampare;</li><li><b>PNG</b>: un'immagine fino a 4 volte la risoluzione — per chat ed email;</li><li><b>SVG</b>: vettoriale, per chi lo ritocca con un programma di grafica.</li></ul><p>Lo sfondo può essere scuro o <b>bianco (per la stampa)</b>.</p>",
-       "<p>{{printBtn}} <b>Export…</b> makes:</p><ul><li><b>PDF</b>: A4 landscape or portrait, A3, or fitted to the drawing — for printing;</li><li><b>PNG</b>: an image up to 4× the resolution — for chats and email;</li><li><b>SVG</b>: vector, for touching up in a design program.</li></ul><p>The background can be dark or <b>white (for printing)</b>.</p>"],
+      ["<p>{{printBtn}} <b>Esporta…</b> crea:</p><ul><li><b>PDF</b>: A4 orizzontale o verticale, A3, oppure adattato al disegno, per stampare;</li><li><b>PNG</b>: un'immagine fino a 4 volte la risoluzione, per chat ed email;</li><li><b>SVG</b>: vettoriale, per chi lo ritocca con un programma di grafica.</li></ul><p>Lo sfondo può essere scuro o <b>bianco (per la stampa)</b>.</p>",
+       "<p>{{printBtn}} <b>Export…</b> makes:</p><ul><li><b>PDF</b>: A4 landscape or portrait, A3, or fitted to the drawing, for printing;</li><li><b>PNG</b>: an image up to 4× the resolution, for chats and email;</li><li><b>SVG</b>: vector, for touching up in a design program.</li></ul><p>The background can be dark or <b>white (for printing)</b>.</p>"],
     ),
   },
   // ------------------------------------------------------------------ ESEMPI

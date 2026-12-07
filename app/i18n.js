@@ -197,7 +197,7 @@ const EN = {
   "Gruppo (colore)": "Group (colour)",
   "Fila dei {0} dot": "Row of the {0} dots",
   diverse: "mixed",
-  "— diverse —": "— mixed —",
+  "(diverse)": "(mixed)",
   Allinea: "Align",
   "In riga": "In a row",
   "In colonna": "In a column",

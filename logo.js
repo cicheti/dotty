@@ -31,11 +31,11 @@ function fitLogos() {
     o.style.setProperty('--ol', left / 100 + 'em'); // relative to the o's own box, margins move both
     o.style.setProperty('--ob', (mo.fontBoundingBoxDescent + cy - d / 2) / 100 + 'em');
 
-    // join the two t's: crossbar of t1 overlaps crossbar of t2 by 0.01em
+    // join the two t's: crossbar of t1 overlaps crossbar of t2 by 0.03em (less leaves an anti-aliasing seam at some sizes)
     const t1 = wm.querySelector('.t1');
     if (t1) {
       const tGap = mt.width - mt.actualBoundingBoxRight + ls - mt.actualBoundingBoxLeft;
-      t1.style.letterSpacing = (ls - tGap - 1) / 100 + 'em';
+      t1.style.letterSpacing = (ls - tGap - 3) / 100 + 'em';
     }
 
     // keep the y's left arm off the second t's crossbar (y may be scaled down via font-size)
