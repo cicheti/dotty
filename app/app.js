@@ -233,6 +233,56 @@ const TEMPLATES = {
     return a;
   },
 };
+/* ---------- events: weddings, dinners, talks ---------- */
+// one group per table; a table is a round box, its guests are numbered dots around it
+const EV_COL = ["#378ADD", "#E24B4A", "#639922", "#7F77DD", "#D4537E", "#1D9E75", "#D85A30", "#4FA3C7"]; // no orange: gold is the couple
+const EV_SECS = () => [
+  { key: "sposi", name: "Sposi", desc: "", color: "#C9A227", legend: true },
+  ...EV_COL.map((color, i) => ({ key: "t" + (i + 1), name: "Tavolo " + (i + 1), desc: "", color, legend: true })),
+  { key: "riservati", name: "Riservati", desc: "prima fila", color: "#C9A227", legend: true },
+  { key: "ospiti", name: "Ospiti", desc: "", color: "#378ADD", legend: true },
+  { key: "neutro", name: "Neutro", desc: "", color: "#888780", legend: false },
+];
+function table(out, n, cx, cy, seats, d) {
+  out.push({ ...B("neutro", "Tavolo " + n, cx - d / 2, cy - d / 2, d, d), shape: "circle" });
+  arc(out, "t" + n, cx, cy, d / 2 + 18, 90, 90 - 360 + 360 / seats, seats, "", 1);
+}
+// rows × cols round tables, numbered left to right
+function tables(seats, d, gap, rows = 2, cols = 3, x0 = 130, y0 = 130) {
+  const a = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) table(a, j * cols + i + 1, x0 + i * gap, y0 + j * gap, seats, d);
+  return a;
+}
+Object.assign(TEMPLATES, {
+  ev_vuoto: () => [],
+  ev_tondi8: () => tables(8, 80, 200),
+  ev_tondi10: () => tables(10, 100, 220, 2, 3, 140, 140),
+  // one long table: numbers go round it, top left → right end → bottom right → left end
+  ev_imperiale() {
+    const a = [B("neutro", "Tavolo imperiale", 60, 100, 520, 60)],
+      xs = Array.from({ length: 13 }, (_, i) => 80 + i * 40);
+    xs.forEach((x, i) => a.push(S("t1", String(i + 1), x, 78)));
+    a.push(S("t1", "14", 602, 130));
+    [...xs].reverse().forEach((x, i) => a.push(S("t1", String(15 + i), x, 182)));
+    a.push(S("t1", "28", 38, 130));
+    return a;
+  },
+  // the couple's table at the top, six round tables of 8 facing it
+  ev_sposi() {
+    const a = [B("neutro", "Sposi", 270, 40, 140, 40), S("sposi", "1", 320, 24), S("sposi", "2", 360, 24)];
+    return [...a, ...tables(8, 80, 200, 2, 3, 140, 200)];
+  },
+  // stage, then six rows of 12 with a centre aisle; the front row is reserved
+  ev_platea() {
+    const a = [B("neutro", "Palco", 145, 30, 380, 60, "diagonali")];
+    for (let r = 0; r < 6; r++) {
+      const y = 140 + r * 38;
+      a.push(L("neutro", "ABCDEF"[r], 92, y + 4));
+      for (let i = 0; i < 12; i++) a.push(S(r ? "ospiti" : "riservati", String(i + 1), (i < 6 ? 120 : 176) + i * 34, y));
+    }
+    return a;
+  },
+});
 Object.assign(TEMPLATES, SPORT_TEMPLATES);
 // the category of a template brings its sections (orchestra sections, two teams + field…)
 function loadTemplate(k) {
@@ -242,9 +292,11 @@ function loadTemplate(k) {
   const c = catOf(k);
   st.items = withIds(f());
   if (c) st.sections = c.secs();
-  withPref(c, st.items, st.sections);
+  // events: keep only the tables this layout uses
+  if (c?.kind === "eventi") st.sections = st.sections.filter((s) => s.key === "neutro" || st.items.some((o) => o.sec === s.key));
+  withPref(c, st.items, st.sections, k);
   if (!st.sections.some((s) => s.key === "neutro")) st.sections.push(DEF_SECS().pop());
-  if (c) lastSec = c.kind === "sport" ? "a" : "archi";
+  if (c) lastSec = c.kind === "sport" ? "a" : c.kind === "eventi" ? st.sections[0].key : "archi";
   sel.clear();
   renderSecs();
   render();
@@ -541,12 +593,17 @@ function svgMarkup(exp, light = false) {
       ink = LT ? "#666" : "#aaa";
     h += it(
       o,
-      boxShape(o, `fill="${p.f}" fill-opacity="${bare ? 0 : pat ? 0.35 : 1}"`) +
-        (fld ? `<g pointer-events="none" color="${bare ? "transparent" : p.f}">${bare ? fld.draw(o).replace(/(stroke|fill)="#fff"/g, `$1="${ink}"`) : fld.draw(o)}</g>` : "") +
+      // a field is its own outline: square corners, no border in the group colour (only the selection)
+      (fld
+        ? fld.fill
+          ? fld.fill(o, `fill="${p.f}" fill-opacity="${bare ? 0 : 1}" stroke="none"`) + `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="transparent"/>`
+          : `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${p.f}" fill-opacity="${bare ? 0 : 1}"/>`
+        : boxShape(o, `fill="${p.f}" fill-opacity="${pat ? 0.35 : 1}"`)) +
+        (fld ? `<g pointer-events="none" color="${bare ? "transparent" : p.f}" opacity="0.75">${bare ? fld.draw(o).replace(/(stroke|fill)="#fff"/g, `$1="${ink}"`) : fld.draw(o)}</g>` : "") +
         (pat
           ? boxShape(o, `fill="url(#${patId(o)})"`)
           : "") +
-        boxShape(o, `fill="none" stroke="${on(o) ? selC : LT ? p.c : p.s}" stroke-opacity="${on(o) ? 1 : pat ? 0.6 : 1}" stroke-width="${on(o) ? 2 : LT ? 0.8 : 0.5}"`) +
+        (fld && !on(o) ? "" : boxShape(o, `fill="none" stroke="${on(o) ? selC : LT ? p.c : p.s}" stroke-opacity="${on(o) ? 1 : pat ? 0.6 : 1}" stroke-width="${on(o) ? 2 : LT ? 0.8 : 0.5}"`)) +
         (o.text
           ? `<text x="${o.x + o.w / 2}" y="${o.y + o.h * (o.shape === "triangle" ? 0.64 : 0.5)}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="${LT && pat ? "#222" : "#eee"}" pointer-events="none">${esc(trText(o.text))}</text>`
           : ""),
@@ -567,22 +624,25 @@ function svgMarkup(exp, light = false) {
     const c = on(o) ? selC : pal(o.sec).c,
       g = arrowGeo(o),
       head = o.head !== false,
+      // thickness (2.2 by default): head and dashes grow with it, never shrink below the default
+      w = arrowW(o),
+      k = Math.max(1, w / 2.2),
       // the head points along the curve's last stretch (from the control point to the tip)
       tl = Math.hypot(o.x2 - g.cx, o.y2 - g.cy) || 1,
       ux = (o.x2 - g.cx) / tl,
       uy = (o.y2 - g.cy) / tl,
-      bx = head ? o.x2 - ux * 10 : o.x2,
-      by = head ? o.y2 - uy * 10 : o.y2,
+      bx = head ? o.x2 - ux * 10 * k : o.x2,
+      by = head ? o.y2 - uy * 10 * k : o.y2,
       d = (ex, ey) => `M${o.x} ${o.y}Q${r1(g.cx)} ${r1(g.cy)} ${r1(ex)} ${r1(ey)}`,
       // the label sits beside the middle, on the outside of the bend (above when straight)
       side = o.bend ? Math.sign(o.bend) : g.ny > 0 ? -1 : 1,
-      lx = g.mx + g.nx * side * 12,
-      ly = g.my + g.ny * side * 12;
+      lx = g.mx + g.nx * side * (10 + w),
+      ly = g.my + g.ny * side * (10 + w);
     h += it(
       o,
-      `<path d="${d(o.x2, o.y2)}" fill="none" stroke="transparent" stroke-width="12"/>` +
-        `<path d="${d(bx, by)}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"${o.style === "tratteggio" ? ' stroke-dasharray="7 5"' : ""}/>` +
-        (head ? `<polygon points="${o.x2},${o.y2} ${r1(bx - uy * 5)},${r1(by + ux * 5)} ${r1(bx + uy * 5)},${r1(by - ux * 5)}" fill="${c}"/>` : "") +
+      `<path d="${d(o.x2, o.y2)}" fill="none" stroke="transparent" stroke-width="${Math.max(12, w + 8)}"/>` +
+        `<path d="${d(bx, by)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o.style === "tratteggio" ? ` stroke-dasharray="${r1(7 * k)} ${r1(5 * k)}"` : ""}/>` +
+        (head ? `<polygon points="${o.x2},${o.y2} ${r1(bx - uy * 5 * k)},${r1(by + ux * 5 * k)} ${r1(bx + uy * 5 * k)},${r1(by - ux * 5 * k)}" fill="${c}"/>` : "") +
         (o.text
           ? `<text x="${r1(lx)}" y="${r1(ly)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="${LT ? "#222" : "#eee"}" stroke="${LT ? "#fff" : "#1b1b1b"}" stroke-width="3" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${esc(trText(o.text))}</text>`
           : ""),
@@ -695,6 +755,8 @@ function boxShape(o, a) {
 }
 const evenBox = (o) => o.type === "box" && (o.shape === "square" || o.shape === "circle");
 // an arrow: straight, or bent by o.bend (px, sideways from the middle); head unless o.head === false
+// arrow thickness: 1–12 px, 2.2 by default (older files may carry the generic w = 100: ignored)
+const arrowW = (o) => (o.w >= 1 && o.w <= 12 ? o.w : 2.2);
 function arrowGeo(o) {
   const len = Math.hypot(o.x2 - o.x, o.y2 - o.y) || 1,
     nx = -(o.y2 - o.y) / len,
@@ -924,12 +986,12 @@ function inspector() {
   <label class="chk"><input type="checkbox" id="pLock"${o.lock ? " checked" : ""}> ${tr("Bloccata (non si sposta né si seleziona)")}</label>
   <button class="btn sm" id="pAr">${tr("Ripristina proporzioni")}</button>`;
   if (o.type === "arrow")
-    h += `<div class="f"><label for="pAst">${tr("Tratto")}</label><select id="pAst">${[
+    h += `<div class="row2"><div class="f"><label for="pAst">${tr("Tratto")}</label><select id="pAst">${[
       ["pieno", "Piena"],
       ["tratteggio", "Tratteggiata"],
     ]
       .map(([v, t]) => `<option value="${v}"${o.style === v ? " selected" : ""}>${tr(t)}</option>`)
-      .join("")}</select></div>
+      .join("")}</select></div><div class="f"><label for="pAw">${tr("Spessore")}</label><input id="pAw" type="number" min="1" max="12" step="0.5" value="${arrowW(o)}"></div></div>
   <div class="row2"><div class="f"><label for="pBend">${tr("Curvatura")}</label><input id="pBend" type="number" step="5" value="${o.bend || 0}"></div><label class="chk"><input type="checkbox" id="pHead"${o.head !== false ? " checked" : ""}> ${tr("Punta di freccia")}</label></div>
   <p class="empty">${tr("Trascina i cerchietti bianchi alle estremità per cambiarla, quello al centro per curvarla.")}</p>`;
   h += `<div class="grp"><button class="btn" id="dup">${tr("Duplica")}</button><button class="btn del" id="del">${tr("Elimina")}</button></div>`;
@@ -976,6 +1038,7 @@ function inspector() {
   bind("pHead", "head");
   bind("pRot", "rot", 1);
   bind("pBend", "bend", 1);
+  bind("pAw", "w", 1);
   bind("pSides", "sides", 1);
   $("pShape")?.addEventListener("change", (e) => {
     snap();
@@ -1746,6 +1809,19 @@ const CATS = {
       ["quartet", "Quartetto d'archi", "4 posti"],
     ],
   },
+  eventi: {
+    name: "Eventi",
+    kind: "eventi",
+    secs: EV_SECS,
+    blank: ["ev_vuoto", "Solo i gruppi dei tavoli"],
+    tpls: [
+      ["ev_tondi8", "Tavoli rotondi da 8", "6 tavoli, 48 posti"],
+      ["ev_tondi10", "Tavoli rotondi da 10", "6 tavoli, 60 posti"],
+      ["ev_sposi", "Tavolo degli sposi", "E 6 tavoli da 8"],
+      ["ev_imperiale", "Tavolo imperiale", "28 posti"],
+      ["ev_platea", "Sala a platea", "Palco e 6 file da 12"],
+    ],
+  },
   ...SPORT_CATS,
 };
 const catOf = (k) => Object.values(CATS).find((c) => c.blank?.[0] === k || c.tpls.some((t) => t[0] === k));
@@ -1756,7 +1832,7 @@ function preview(k) {
   const c = catOf(k);
   st.sections = c?.secs() || st.sections;
   st.items = withIds(TEMPLATES[k]());
-  withPref(c, st.items, st.sections);
+  withPref(c, st.items, st.sections, k);
   st.opt.legend = false;
   const P = paper(),
     h = svgMarkup(true, isLight()).replace(/pt-/g, `pv-${k}-`);
@@ -1777,12 +1853,17 @@ const keep = (k, v) => {
   } catch (e) {}
 };
 // field colour chosen in the dialog, per sport: { on, color }
-const fldPref = (C) => store("dotty-fld-" + C.name, {});
-function withPref(C, items, secs) {
+// a variant with its own colour (groups[i][2]) keeps its own preference
+const grpOf = (C, k) => C.groups?.find((g) => g[1].some((t) => t[0] === k));
+const fldKey = (C, G) => "dotty-fld-" + C.name + (G?.[2] ? "/" + G[0] : "");
+const fldPref = (C, G) => store(fldKey(C, G), {});
+const fldDef = (C, G) => G?.[2] || C.secs().find((s) => s.key === "campo").color;
+function withPref(C, items, secs, k) {
   if (!C?.groups) return;
-  const p = fldPref(C),
+  const G = grpOf(C, k),
+    p = fldPref(C, G),
     f = secs.find((s) => s.key === "campo");
-  if (p.color && f) f.color = p.color;
+  if (f) f.color = p.color || fldDef(C, G);
   if (p.on === false) items.forEach((o) => FIELDS[o.style] && (o.bare = true));
 }
 // where a template lives: [category key, group title or null, name, description]
@@ -1816,9 +1897,10 @@ function showNew(c, g) {
   $("catT").textContent = tr(C.name) + (G && G.length > 1 && g != null ? " · " + tr(G[g][0]) : "");
   $("fldPref").hidden = !G;
   if (G) {
-    const p = fldPref(C);
+    const V = g != null ? G[g] : null,
+      p = fldPref(C, V);
     $("fldOn").checked = p.on !== false;
-    $("fldCol").value = p.color || C.secs().find((s) => s.key === "campo").color;
+    $("fldCol").value = p.color || fldDef(C, V);
     $("fldCol").disabled = p.on === false;
   }
   $("catList").innerHTML =
@@ -1841,7 +1923,8 @@ $("newBack").onclick = () => showNew(nav.g != null && CATS[nav.c].groups?.length
 $("newClose").onclick = () => newDlg.close();
 for (const id of ["fldOn", "fldCol"])
   $(id).onchange = () => {
-    keep("dotty-fld-" + CATS[nav.c].name, { on: $("fldOn").checked, color: $("fldCol").value });
+    const C = CATS[nav.c];
+    keep(fldKey(C, nav.g != null ? C.groups?.[nav.g] : null), { on: $("fldOn").checked, color: $("fldCol").value });
     showNew(nav.c, nav.g);
   };
 newDlg.addEventListener("click", (e) => {
@@ -2186,7 +2269,7 @@ function importData(text) {
           ...(o.head && { head: true }),
         }),
         ...(o.type === "box" && { shape: SHAPES.some(([v]) => v === o.shape && v !== "rect") ? o.shape : undefined, sides: o.shape === "poly" ? Math.min(12, Math.max(5, Math.round(+o.sides) || 6)) : undefined }),
-        ...(o.type === "arrow" && { bend: Math.max(-5000, Math.min(5000, Math.round(+o.bend) || 0)), head: o.head !== false }),
+        ...(o.type === "arrow" && { bend: Math.max(-5000, Math.min(5000, Math.round(+o.bend) || 0)), head: o.head !== false, w: arrowW({ w: +o.w }) }),
         ...(o.type === "ball" && {
           kind: ["calcio", "basket", "rugby", "hockey", "tondo"].includes(o.kind) ? o.kind : "tondo",
           rot: +o.rot || 0,
@@ -2399,7 +2482,13 @@ function stopPen() {
 }
 function penUI() {
   $("penBtn").setAttribute("aria-pressed", !!pen);
-  document.querySelectorAll("[data-c]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === penPref.c));
+  const sw = [...document.querySelectorAll("[data-c]")];
+  sw.forEach((b) => b.setAttribute("aria-pressed", b.dataset.c === penPref.c));
+  // "+": the last colour picked (penPref.x), selected while the pen uses it
+  const pk = $("inkPickL");
+  pk.classList.toggle("on", !sw.some((b) => b.dataset.c === penPref.c));
+  pk.classList.toggle("set", !!penPref.x);
+  if (penPref.x) pk.style.setProperty("--c", penPref.x), ($("inkPick").value = penPref.x);
   $("inkW").value = eraser ? penPref.e : penPref.w;
   $("inkW").setAttribute("aria-label", tr(eraser ? "Dimensione della gomma" : "Spessore"));
   $("inkErase").setAttribute("aria-pressed", eraser);
@@ -2417,6 +2506,12 @@ $("drawBar").addEventListener("click", (e) => {
   keep("dotty-pen", penPref);
   penUI();
 });
+$("inkPick").oninput = (e) => {
+  penPref.c = penPref.x = e.target.value;
+  eraser = false;
+  keep("dotty-pen", penPref);
+  penUI();
+};
 // one slider: pen thickness, or eraser size while the eraser is on
 $("inkW").oninput = (e) => {
   penPref[eraser ? "e" : "w"] = +e.target.value;

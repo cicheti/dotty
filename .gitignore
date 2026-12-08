@@ -1,1 +1,4 @@
 .DS_Store
+# solo in locale: mockups, test, prototipo, impostazioni di Claude
+local/
+.claude/
